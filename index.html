@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بوت واتساب لمكاتب العقار</title>
+<title>عرض بوت واتساب للعقار</title>
 <meta name="claude:search" content="Interactive demo of a WhatsApp sales assistant for a real-estate office. The visitor types an office name and watches an animated Arabic WhatsApp chat where the bot answers a customer, suggests a listing and books a viewing, then sees the customer saved as a row in a leads sheet. Green WhatsApp-style phone mockup beside a short explanation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -51,22 +51,6 @@ th,td{border:1px solid var(--line);padding:9px 10px;text-align:start}
 th{background:light-dark(#e7f6ee,#12352b)}
 tr.new td{background:light-dark(#f2fff7,#0f2a22);animation:pop .4s}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--acc);color:#073b2a;font-weight:700;text-decoration:none;margin-top:18px}
-.cta:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.plan{grid-column:1/-1;background:var(--card);border-radius:18px;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
-.badge{display:inline-block;background:light-dark(#e7f6ee,#12352b);color:light-dark(#075e54,#7ee2b0);font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;margin-bottom:10px}
-.price{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}
-.price b{display:block;font-size:34px;line-height:1.1}
-.price span{color:var(--mute);font-size:14px}
-.plan ul{margin:8px 0 0;padding-inline-start:20px}
-.plan li{margin:4px 0}
-.plan .note{margin-top:16px}
-.how{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.how div{background:var(--card);border-radius:18px;padding:20px}
-.how b{display:block;font-size:18px;margin-bottom:4px}
-.how p{margin:0;color:var(--mute)}
-footer{text-align:center;padding:8px 16px 40px;color:var(--mute);font-size:14px}
-@media(max-width:900px){.plan,.how{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.phone{order:-1}.scr{height:560px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -75,7 +59,6 @@ footer{text-align:center;padding:8px 16px 40px;color:var(--mute);font-size:14px}
 <header><div class="wrap">
 <h1>موظف مبيعات على واتساب يرد على عملائك ٢٤ ساعة</h1>
 <p>اكتب اسم مكتبك وشوف بنفسك: البوت يرد على العميل، يقترح العقار المناسب، يحجز المعاينة، ويسجّل العميل في جدول العملاء تلقائيًا.</p>
-<a class="cta" href="https://wa.me/201033736050?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B9%D9%86%20%D8%A8%D9%88%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%84%D9%85%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A" target="_blank" rel="noopener">كلّمنا على واتساب</a>
 </div></header>
 <main>
 <section class="side">
@@ -104,33 +87,6 @@ footer{text-align:center;padding:8px 16px 40px;color:var(--mute);font-size:14px}
 <thead><tr><th>التاريخ</th><th>واتساب</th><th>الاسم</th><th>المنطقة</th><th>الميزانية</th><th>نوع العقار</th><th>موعد المعاينة</th><th>ملاحظات</th></tr></thead>
 <tbody id="rows"><tr><td colspan="8" style="color:var(--mute)">ما فيه عملاء بعد</td></tr></tbody>
 </table></div>
-</section>
-<section class="how" aria-label="خطوات البدء">
-<div><b>١. نتكلم</b><p>تراسلنا على واتساب ونفهم طريقة شغل مكتبك وعقاراتك.</p></div>
-<div><b>٢. نجهّز البوت</b><p>نضيف اسم مكتبك وقائمة عقاراتك ومواعيد المعاينة.</p></div>
-<div><b>٣. يشتغل على رقمك</b><p>البوت يرد على عملائك، وأنت تتابع العملاء والحجوزات في جدول واحد.</p></div>
-</section>
-<section class="plan" id="price">
-<div>
-<span class="badge">سعر الافتتاح لأول ٥ مكاتب</span>
-<h2>باقة مكتب العقار</h2>
-<div class="price">
-<div><b>١,٥٠٠ ريال</b><span>تركيب وتجهيز، مرة واحدة</span></div>
-<div><b>٣٠٠ ريال</b><span>اشتراك شهري</span></div>
-</div>
-<a class="cta" href="https://wa.me/201033736050?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B9%D9%86%20%D8%A8%D9%88%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%84%D9%85%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A" target="_blank" rel="noopener">اطلب الباقة على واتساب</a>
-</div>
-<div>
-<b>تشمل الباقة:</b>
-<ul>
-<li>بوت يرد باسم مكتبك على رقم واتساب الأعمال</li>
-<li>إضافة قائمة عقاراتك وتحديثها</li>
-<li>حجز مواعيد المعاينة بدون تعارض</li>
-<li>جدول عملاء يتحدّث تلقائيًا، صف واحد لكل عميل</li>
-<li>متابعة شهرية وتعديل الردود حسب ملاحظاتك</li>
-</ul>
-<p class="note">رسوم واتساب من Meta وتكلفة خدمة الذكاء الاصطناعي تُدفع مباشرة من حساب المكتب، وهي خارج سعر الباقة. الأسعار لا تشمل الضريبة.</p>
-</div>
 </section>
 </main>
 <script>
@@ -182,6 +138,5 @@ $('f').addEventListener('submit',e=>{e.preventDefault();play();});
 play();
 }
 </script>
-<footer>بوت واتساب لمكاتب العقار · للتواصل: <a href="https://wa.me/201033736050?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B9%D9%86%20%D8%A8%D9%88%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%84%D9%85%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D9%8A" target="_blank" rel="noopener" style="color:inherit">واتساب</a></footer>
 </body>
 </html>
