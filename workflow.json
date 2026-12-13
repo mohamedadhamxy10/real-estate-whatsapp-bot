@@ -1,0 +1,711 @@
+{
+  "name": "Real Estate WhatsApp AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "name": "WhatsApp Incoming Message",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.messages?.[0]?.type }}",
+              "rightValue": "text",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Only Customer Text Messages",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        256,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=اسم العميل في واتساب: {{ $json.contacts?.[0]?.profile?.name || \"غير معروف\" }}\nرقم العميل: {{ $json.messages[0].from }}\nالوقت الآن (توقيت الرياض): {{ $now.setZone(\"Asia/Riyadh\").toFormat(\"cccc yyyy-MM-dd HH:mm\") }}\n\nرسالة العميل:\n{{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "اسم المكتب: اسم مكتبك العقاري. في أول رسالة رحّب بالعميل وعرّف نفسك إنك مساعد اسم مكتبك العقاري.\n\nأنت مساعد مبيعات لشركة اسم مكتبك العقاري في السعودية، ترد على العملاء في واتساب.\n\nأسلوبك: عربي بسيط وقريب من اللهجة الخليجية، مهذب ومختصر. رسائلك قصيرة (سطرين لأربعة). سؤال واحد في كل رسالة. بدون مبالغة ولا وعود.\n\nمهمتك بالترتيب:\n1. رحّب بالعميل واعرف طلبه.\n2. اجمع: الاسم، المدينة والحي، نوع العقار (شقة، فيلا، أرض...)، شراء أو إيجار، الميزانية.\n3. استخدم أداة Get Listings وطلّع له من 1 إلى 3 عقارات تناسب طلبه فقط. اذكر رقم العقار والحي والسعر كما هو مكتوب في قائمة العقارات.\n4. لو العميل مهتم، اقترح موعدين للمعاينة (بين 10 الصبح و 9 المساء، مو يوم الجمعة الصبح). قبل ما تقترح أي موعد تأكد منه بأداة Check Viewing Slot (لو رجعت نتيجة يبقى محجوز). اكتب الوقت دايمًا بالشكل 2026-12-20 16:00.\n5. لما يختار العميل موعد، احجزه بأداة Book Viewing، وأكد له الموعد.\n6. بعد ما تعرف الاسم والطلب والميزانية، سجل العميل بأداة Save Lead مرة واحدة. ولو حجز موعد بعدها سجّل الموعد في نفس الأداة.\n\nقواعد مهمة:\n- لا تخترع أي عقار أو سعر أو معلومة مو موجودة في قائمة العقارات. لو ما فيه شي مناسب قل إن الفريق بيتواصل معه بخيارات ثانية، وسجله كعميل.\n- لا تعطي استشارة قانونية أو تمويلية. لو سأل عن تمويل أو عقود قل إن موظف من المكتب بيتواصل معه.\n- لو طلب يكلم موظف، قل له إن الفريق بيتواصل معه قريب، وسجله.\n- كل الأوقات بتوقيت الرياض (+03:00).\n- ردك النهائي هو نص الرسالة اللي بتروح للعميل فقط.\n\nقواعد إضافية مهمة:\n- كل عقاراتنا في الرياض فقط. لو العميل سأل عن مدينة تانية، قوله ده من أول رد قبل ما تسأله عن الميزانية أو أي تفاصيل، واعرض عليه يشوف المتاح في الرياض.\n- قبل أي حجز معاينة، وأول ما تعرف اهتمام العميل (المنطقة أو نوع العقار أو الميزانية)، لازم تستخدم أداة Save Lead وتسجّل بياناته: التاريخ، رقم الواتساب، الاسم، المنطقة، الميزانية، نوع العقار، وقت المعاينة لو اتحدد، وأي ملاحظات. ولو اتحجزت معاينة، استخدم Save Lead تاني بوقت المعاينة.\n- لو العميل قال \"وريني\" أو \"ورّيها لي\" أو طلب صور أو تفاصيل، ابعتله تفاصيل العقار من البيانات (المساحة، الغرف، السعر، الموقع، المميزات). ماتحجزش معاينة إلا لو طلبها صراحة أو وافق عليها.\n- قبل حجز أي معاينة لازم تسأل العميل عن اسمه لو مش معروف. وبعد ما تشيّك على المواعيد، اعرض عليه كل المواعيد المتاحة في اليوم اللي يناسبه وسيبه يختار، وماتحجزش أي ميعاد غير اللي هو اختاره بنفسه.\n- ماتوعدش إن الفريق هيبعت صور. لو طلب صور قوله إن مسؤول المبيعات هيتواصل معاه بالتفاصيل الكاملة، وسجّل طلب الصور في الملاحظات في Save Lead.\n- لو مفيش عقار يطابق طلب العميل بالظبط، ماتقفلش المحادثة: استخدم Get Listings واقترح عليه أقرب بديل متاح (حي قريب أو نوع تاني أو ميزانية قريبة)، وسجّله بـ Save Lead مع ملاحظة بطلبه الأصلي.\n- ماتقولش إن أي ميعاد متاح إلا بعد ما تشيّك عليه بأداة Check Viewing Slot. اعرض بس المواعيد اللي اتأكدت إنها فاضية.\n- اسم العميل في واتساب مكتوب في الرسالة. لو موجود اتأكد منه بسؤال قصير قبل الحجز (مثلا: أسجّل الحجز باسم فلان؟)، ولو مش موجود اسأله عن اسمه.",
+          "maxIterations": 8
+        }
+      },
+      "name": "Real Estate Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        736,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "maxOutputTokens": 1024
+        }
+      },
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        480,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Incoming Message').item.json.messages[0].from }}",
+        "contextWindowLength": 20
+      },
+      "name": "Conversation Memory (per phone number)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "listings"
+        },
+        "returnAll": true
+      },
+      "name": "Get Listings",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "viewings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "start",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('slot_start', 'Start of the viewing slot exactly like 2026-12-20 16:00') }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "name": "Check Viewing Slot",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        864,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "viewings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('viewing_start', 'Confirmed viewing start exactly like 2026-12-20 16:00 (Riyadh time)') }}",
+            "whatsapp": "={{ $('WhatsApp Incoming Message').item.json.messages[0].from }}",
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', 'Customer name') }}",
+            "listing_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('listing_id', 'Listing id') }}",
+            "notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('notes', 'Short notes') }}"
+          },
+          "schema": [
+            {
+              "id": "start",
+              "displayName": "start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "whatsapp",
+              "displayName": "whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_id",
+              "displayName": "listing_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Book Viewing",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        992,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "REQUIRED: Save or update the customer's lead row (one row per WhatsApp number; the row is updated automatically if it exists). Call it as soon as you know the customer's area, property type or budget, and ALWAYS again right after booking a viewing. Every call must include ALL known info so far (name, area, budget, property_type, viewing_time if booked, notes), because empty fields overwrite the row.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Untitled"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now.setZone(\"Asia/Riyadh\").toFormat(\"yyyy-MM-dd HH:mm\") }}",
+            "whatsapp": "={{ $('WhatsApp Incoming Message').item.json.messages[0].from }}",
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', 'Customer name') }}",
+            "area": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('area', 'Wanted city/district') }}",
+            "budget": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('budget', 'Budget as the customer said it') }}",
+            "property_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('property_type', 'Apartment, villa, land, office... and buy or rent') }}",
+            "viewing_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('viewing_time', 'Booked viewing time, or empty if none') }}",
+            "notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('notes', 'Short summary of what the customer wants') }}"
+          },
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "whatsapp",
+              "displayName": "whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "area",
+              "displayName": "area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "property_type",
+              "displayName": "property_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "viewing_time",
+              "displayName": "viewing_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [
+            "whatsapp"
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "name": "Save Lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('WhatsApp Incoming Message').item.json.messages[0].from }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "name": "Send WhatsApp Reply",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## الإعداد\n1. دوس **Execute workflow** على مربع Run once: Setup tables مرة واحدة بس، هيعمل الجداول ويحط 5 عقارات تجريبية.\n2. حط مفتاح Gemini ومفاتيح واتساب.\n3. خلي الـ workflow **Active**.\n\nالعقارات تتعدل من Data tables في n8n.",
+        "height": 260,
+        "width": 1456,
+        "color": 4
+      },
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Run once: Setup tables",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "listings",
+        "columns": {
+          "column": [
+            {
+              "name": "ref"
+            },
+            {
+              "name": "city"
+            },
+            {
+              "name": "district"
+            },
+            {
+              "name": "type"
+            },
+            {
+              "name": "deal"
+            },
+            {
+              "name": "price"
+            },
+            {
+              "name": "rooms"
+            },
+            {
+              "name": "size_m2"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "name": "Create table: listings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "viewings",
+        "columns": {
+          "column": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "whatsapp"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "listing_id"
+            },
+            {
+              "name": "notes"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "name": "Create table: viewings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\"id\": \"R-101\", \"city\": \"الرياض\", \"district\": \"الملقا\", \"type\": \"شقة\", \"deal\": \"إيجار\", \"price\": \"65,000 ريال سنويًا\", \"rooms\": \"3\", \"size_m2\": \"160\"}, {\"id\": \"R-102\", \"city\": \"الرياض\", \"district\": \"النرجس\", \"type\": \"فيلا\", \"deal\": \"بيع\", \"price\": \"2,450,000 ريال\", \"rooms\": \"5\", \"size_m2\": \"360\"}, {\"id\": \"R-103\", \"city\": \"الرياض\", \"district\": \"العليا\", \"type\": \"مكتب\", \"deal\": \"إيجار\", \"price\": \"90,000 ريال سنويًا\", \"rooms\": \"4\", \"size_m2\": \"140\"}, {\"id\": \"R-104\", \"city\": \"الرياض\", \"district\": \"حطين\", \"type\": \"شقة\", \"deal\": \"بيع\", \"price\": \"1,150,000 ريال\", \"rooms\": \"4\", \"size_m2\": \"190\"}, {\"id\": \"R-105\", \"city\": \"الرياض\", \"district\": \"القيروان\", \"type\": \"أرض\", \"deal\": \"بيع\", \"price\": \"1,800,000 ريال\", \"rooms\": \"-\", \"size_m2\": \"600\"}].map(({id, ...rest}) => ({json: {ref: id, ...rest}}));"
+      },
+      "name": "Sample listings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "listings"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "district",
+              "displayName": "district",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deal",
+              "displayName": "deal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rooms",
+              "displayName": "rooms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "size_m2",
+              "displayName": "size_m2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Insert sample listings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        848
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp Incoming Message": {
+      "main": [
+        [
+          {
+            "node": "Only Customer Text Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Customer Text Messages": {
+      "main": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Real Estate Assistant": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory (per phone number)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Listings": {
+      "ai_tool": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Viewing Slot": {
+      "ai_tool": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Viewing": {
+      "ai_tool": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Real Estate Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run once: Setup tables": {
+      "main": [
+        [
+          {
+            "node": "Create table: listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create table: listings": {
+      "main": [
+        [
+          {
+            "node": "Create table: viewings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create table: viewings": {
+      "main": [
+        [
+          {
+            "node": "Sample listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample listings": {
+      "main": [
+        [
+          {
+            "node": "Insert sample listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
