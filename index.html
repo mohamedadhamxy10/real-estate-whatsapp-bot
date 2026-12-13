@@ -54,7 +54,7 @@ tr.new td{background:light-dark(#f2fff7,#0f2a22);animation:pop .4s}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.phone{order:-1}.scr{height:560px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head>
+<style>#langbtn{position:fixed;top:12px;left:12px;z-index:50;min-height:40px;margin:0;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#075e54;font:700 15px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0003}html[dir=ltr] #langbtn{left:auto;right:12px}</style></head>
 <body>
 <header><div class="wrap">
 <h1>موظف مبيعات على واتساب يرد على عملائك ٢٤ ساعة</h1>
@@ -105,27 +105,40 @@ const script=o=>[
  ['c','إيه',3],
  ['b',`تم ✅ حجزنا لك معاينة شقة الملقا بكرة الإثنين الساعة ٥:٠٠ العصر.\nفريق ${o} بيتواصل معك قبل الموعد.`,4]
 ];
+const scriptEn=o=>[
+ ['c','Hi, I want an apartment for rent in Al Malqa',0],
+ ['b',`Hello, welcome to ${o} 🌿\nI'm the office's automated assistant.\nWhat's your yearly budget, roughly?`,1],
+ ['c','Around 80k a year',1],
+ ['b','We have an apartment for you:\n🏠 Apartment for rent in Al Malqa (R101)\n160 m² · 3 rooms\nSAR 65,000 / year\nShall I book you a viewing?',2],
+ ['c','Yes, when are you free?',2],
+ ['b','Free slots tomorrow, Monday:\n• 4:00 PM\n• 5:00 PM\n• 7:00 PM\nWhich time suits you?',3],
+ ['c','5 o\'clock',3],
+ ['b','Shall I book it under the name Mohamed?',3],
+ ['c','Yes',3],
+ ['b',`Done ✅ Your viewing of the Al Malqa apartment is booked for tomorrow, Monday, at 5:00 PM.\nThe ${o} team will contact you before the viewing.`,4]
+];
 let run=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const steps=n=>[...$('steps').children].forEach((li,i)=>li.classList.toggle('on',i<=n));
 async function play(){
  const me=++run;
- const o=($('office').value.trim()||'مكتبك العقاري');
+ const o=($('office').value.trim()||(window.LANG==='en'?'your office':'مكتبك العقاري'));
  $('tname').textContent=o;$('av').textContent=o.replace(/^(مكتب|شركة)\s+/,'').trim()[0]||'م';
  const chat=$('chat');chat.innerHTML='';
- $('rows').innerHTML='<tr><td colspan="8" style="color:var(--mute)">ما فيه عملاء بعد</td></tr>';
+ $('rows').innerHTML='<tr><td colspan="8" style="color:var(--mute)">'+(window.LANG==='en'?'No clients yet':'ما فيه عملاء بعد')+'</td></tr>';
  $('sheet').classList.remove('on');steps(-1);
- for(const [who,t,s] of script(esc(o))){
+ const EN=window.LANG==='en';
+ for(const [who,t,s] of (EN?scriptEn:script)(esc(o))){
   if(me!==run)return;
   if(who==='b'){const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';chat.append(ty);chat.scrollTop=chat.scrollHeight;await wait(1100);ty.remove();}
   else await wait(900);
   if(me!==run)return;
   const d=document.createElement('div');d.className='m '+who;d.innerHTML=t;chat.append(d);chat.scrollTop=chat.scrollHeight;steps(s);
-  if(s===2&&who==='b')row('','','الملقا','٨٠,٠٠٠ ريال سنويًا','شقة إيجار','','طلب شقة إيجار في الملقا، عُرضت R101');
+  if(s===2&&who==='b')EN?row('','','Al Malqa','SAR 80,000 / year','Apartment for rent','','Asked for a rental in Al Malqa, shown R101'):row('','','الملقا','٨٠,٠٠٠ ريال سنويًا','شقة إيجار','','طلب شقة إيجار في الملقا، عُرضت R101');
   await wait(700);
  }
  if(me!==run)return;
- row('محمد','٢٠٢٦-١٢-١٤ ١٧:٠٠','الملقا','٨٠,٠٠٠ ريال سنويًا','شقة إيجار','','حجز معاينة شقة الملقا R101');
+ EN?row('Mohamed','2026-12-14 17:00','Al Malqa','SAR 80,000 / year','Apartment for rent','','Booked a viewing of Al Malqa apartment R101'):row('محمد','٢٠٢٦-١٢-١٤ ١٧:٠٠','الملقا','٨٠,٠٠٠ ريال سنويًا','شقة إيجار','','حجز معاينة شقة الملقا R101');
 }
 function row(name,time,area,budget,type,_,notes){
  const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -134,9 +147,33 @@ function row(name,time,area,budget,type,_,notes){
  $('rows').innerHTML='<tr class="new">'+v.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>';
  $('sheet').classList.add('on');
 }
+window.__play=play;
 $('f').addEventListener('submit',e=>{e.preventDefault();play();});
-play();
 }
 </script>
-</body>
+<script>
+{
+const D={"موظف مبيعات على واتساب يرد على عملائك ٢٤ ساعة": "A WhatsApp sales assistant that answers your clients 24/7", "اكتب اسم مكتبك وشوف بنفسك: البوت يرد على العميل، يقترح العقار المناسب، يحجز المعاينة، ويسجّل العميل في جدول العملاء تلقائيًا.": "Type your office name and see it for yourself: the bot answers the client, suggests the right property, books the viewing, and saves the client in your leads sheet automatically.", "كلّمنا على واتساب": "Talk to us on WhatsApp", "اسم مكتبك العقاري": "Your real-estate office name", "شغّل العرض": "Run the demo", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "العميل يراسلك على واتساب": "The client messages you on WhatsApp", "البوت يرد فورًا باسم مكتبك": "The bot replies instantly in your office's name", "يقترح عقار من قائمتك": "It suggests a property from your listings", "يحجز موعد معاينة فاضي": "It books a free viewing slot", "يسجّل العميل في جدول العملاء": "It saves the client in your leads sheet", "عرض توضيحي ببيانات تجريبية، مأخوذ من محادثة حقيقية مع البوت.": "Demo with sample data, based on a real conversation with the bot.", "حساب تجاري": "Business account", "جدول العملاء": "Leads sheet", "كل عميل له صف واحد، يتحدّث تلقائيًا مع كل معلومة جديدة.": "One row per client, updated automatically with every new detail.", "التاريخ": "Date", "واتساب": "WhatsApp", "الاسم": "Name", "المنطقة": "Area", "الميزانية": "Budget", "نوع العقار": "Property type", "موعد المعاينة": "Viewing", "ملاحظات": "Notes", "ما فيه عملاء بعد": "No clients yet", "١. نتكلم": "1. We talk", "تراسلنا على واتساب ونفهم طريقة شغل مكتبك وعقاراتك.": "You message us on WhatsApp and we learn how your office and listings work.", "٢. نجهّز البوت": "2. We set up the bot", "نضيف اسم مكتبك وقائمة عقاراتك ومواعيد المعاينة.": "We add your office name, your listings and your viewing hours.", "٣. يشتغل على رقمك": "3. It runs on your number", "البوت يرد على عملائك، وأنت تتابع العملاء والحجوزات في جدول واحد.": "The bot answers your clients, and you follow leads and bookings in one sheet.", "الباقات": "Packages", "للبداية": "To get started", "١,٠٠٠ ريال": "SAR 1,000", "٢,٥٠٠ ريال": "SAR 2,500", "من ٥,٠٠٠ ريال": "From SAR 5,000", "تركيب، مرة واحدة": "Setup, one time", "+ ٣٠٠ ريال شهريًا": "+ SAR 300 / month", "+ ٥٠٠ ريال شهريًا": "+ SAR 500 / month", "بوت يرد باسم مكتبك على واتساب الأعمال": "A bot that replies in your office's name on WhatsApp Business", "قائمة عقاراتك وتحديثها": "Your listings, kept up to date", "حجز مواعيد المعاينة بدون تعارض": "Viewing bookings with no clashes", "جدول عملاء يتحدّث تلقائيًا": "A leads sheet that updates itself", "اطلب Starter": "Get Starter", "اطلب Pro": "Get Pro", "الأنسب لمعظم المكاتب": "Best for most offices", "كل ما في Starter": "Everything in Starter", "كل ما في Pro": "Everything in Pro", "رسالة متابعة للعميل اللي ما حجز": "A follow-up message to clients who didn't book", "تذكير العميل قبل موعد المعاينة": "A reminder to the client before the viewing", "تقرير شهري: عدد العملاء والحجوزات ونسبة الحجز": "Monthly report: leads, bookings and booking rate", "للمكاتب الكبيرة": "For larger offices", "السعر النهائي بعد المكالمة": "Final price after the call", "الاشتراك الشهري حسب الاتفاق": "Monthly fee by agreement", "لوحة متابعة (Dashboard) بأرقام مكتبك أول بأول": "A dashboard with your office's numbers, always current", "تحليل بيانات العملاء: من أين جاؤوا، وأي العقارات عليها طلب": "Client data analysis: where leads come from and which properties are in demand", "مكالمة مراجعة شهرية بالنتائج والتوصيات": "A monthly review call with results and recommendations", "ربط إنستجرام أو موقع المكتب": "Instagram or website integration", "أكثر من فرع أو رقم واتساب": "Multiple branches or WhatsApp numbers", "نبدأ بمكالمة استشارية ونصمّم الحل معك": "We start with a consultation call and design the solution with you", "احجز مكالمة استشارية": "Book a consultation call", "رسوم واتساب من Meta وتكلفة خدمة الذكاء الاصطناعي تُدفع مباشرة من حساب المكتب، وهي خارج سعر الباقات. الأسعار لا تشمل الضريبة.": "Meta's WhatsApp fees and the AI service cost are paid directly from the office's account and are not included in the package prices. Prices exclude tax.", "بوت واتساب لمكاتب العقار · للتواصل:": "WhatsApp bot for real-estate offices · Contact:"};
+const skip=new Set(['chat','rows','tname','av']);
+const nodes=[];
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){for(let p=n.parentElement;p;p=p.parentElement){if(p.tagName==='SCRIPT'||p.tagName==='STYLE'||skip.has(p.id))return NodeFilter.FILTER_REJECT;}return D[n.nodeValue.trim()]?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+while(w.nextNode())nodes.push([w.currentNode,w.currentNode.nodeValue]);
+const btn=document.createElement('button');btn.id='langbtn';btn.type='button';document.body.prepend(btn);
+const inp=document.getElementById('office');const AR_O='مكتب الريادة العقارية',EN_O='Al Riyada Real Estate';
+const t0=document.title;
+function set(l){
+ window.LANG=l;const en=l==='en';
+ document.documentElement.lang=l;document.documentElement.dir=en?'ltr':'rtl';
+ for(const[n,o]of nodes)n.nodeValue=en?n.nodeValue.replace(o.trim(),D[o.trim()]):o;
+ document.title=en?'WhatsApp bot for real-estate offices':t0;
+ btn.textContent=en?'عربي':'English';
+ if(inp){if(en&&inp.value===AR_O)inp.value=EN_O;if(!en&&inp.value===EN_O)inp.value=AR_O;}
+ try{localStorage.setItem('lang',l)}catch(e){}
+ if(window.__play)window.__play();
+}
+btn.onclick=()=>set(window.LANG==='en'?'ar':'en');
+let start='ar';try{start=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||'ar'}catch(e){}
+set(start==='en'?'en':'ar');
+}
+</script></body>
 </html>
